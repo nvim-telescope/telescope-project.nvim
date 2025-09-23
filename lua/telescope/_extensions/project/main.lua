@@ -65,6 +65,7 @@ M.setup = function(setup_config)
   on_project_selected = setup_config.on_project_selected
   search_by = setup_config.search_by or "title"
   sync_with_nvim_tree = setup_config.sync_with_nvim_tree or false
+  _utils.set_osc7_enabled(setup_config.enable_osc7 or false)
   local cd_scope = setup_config.cd_scope or { "tab", "window" }
   _actions.set_cd_scope(cd_scope)
   _git.update_git_repos(base_dirs, ignore_missing_dirs)
