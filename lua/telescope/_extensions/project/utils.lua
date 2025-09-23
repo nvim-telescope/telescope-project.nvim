@@ -1,7 +1,11 @@
 local Path = require('plenary.path')
 local Project = require("telescope._extensions.project.project")
 
+local uv = vim.uv or vim.loop
+
 local M = {}
+
+local osc7_enabled = false
 
 -- The file path to telescope projects
 M.telescope_projects_file = vim.fn.stdpath('data') .. '/telescope-projects.txt'
@@ -101,6 +105,39 @@ M.store_project = function(file, project)
   file:write(line_contents .. '\n')
 end
 
+-- Notify supporting terminals of the directory change via OSC7.
+local notify_osc7 = function(project_path)
+  if not osc7_enabled then
+    return
+  end
+
+  local abs_path = vim.fn.fnamemodify(project_path, ':p')
+  if abs_path == '' then
+    return
+  end
+
+  local success, uri = pcall(vim.uri_from_fname, abs_path)
+  if not success then
+    return
+  end
+
+  local hostname = ''
+  if uv and uv.os_gethostname then
+    hostname = uv.os_gethostname() or ''
+  end
+
+  if hostname ~= '' then
+    uri = uri:gsub('^file://', 'file://' .. hostname)
+  end
+
+  local osc7_sequence = string.format('\027]7;%s\007', uri)
+  pcall(vim.fn.chansend, vim.v.stderr, osc7_sequence)
+end
+
+M.set_osc7_enabled = function(enabled)
+  osc7_enabled = not not enabled
+end
+
 ---Trim whitespace for strings
 ---@param s string
 ---@return string
@@ -174,6 +211,7 @@ M.change_project_dir = function(project_path, cd_scope)
   if Path:new(project_path):exists() then
     M.update_last_accessed_project_time(project_path)
     vim.fn.execute(cd_scope .. " " .. project_path, "silent")
+    notify_osc7(project_path)
     if sync_with_nvim_tree then
       M.open_in_nvim_tree(project_path)
     end

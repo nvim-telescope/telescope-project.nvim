@@ -119,6 +119,7 @@ lua require'telescope'.extensions.project.project{ display_type = 'full' }
 | `hidden_files`        | Show hidden files in selected project          | bool (default: false)                                                                                    |
 | `order_by`            | Order projects by `asc`, `desc`, `recent`      | string (default: recent)                                                                                 |
 | `sync_with_nvim_tree` | Sync projects with nvim tree plugin            | bool (default: false)                                                                                    |
+| `enable_osc7`         | Emit OSC7 directory change notifications       | bool (default: false)                                                                                    |
 | `search_by`           | Telescope finder search by field (title/path)  | string or table (default: title). Can also be a table {"title", "path"} to search by both title and path |
 | `on_project_selected` | Custom handler when project is selected        | function(prompt_bufnr) (default: find project files)                                                     |
 | `cd_scope`            | Array of cd scopes: `tab`, `window`, `global`  | table (default: {"tab", "window"})                                                                       |
@@ -144,6 +145,7 @@ require('telescope').setup {
       order_by = "asc",
       search_by = "title",
       sync_with_nvim_tree = true, -- default false
+      enable_osc7 = true, -- default false
       -- default for on_project_selected = find project files
       on_project_selected = function(prompt_bufnr)
         -- Do anything you want in here. For example:
