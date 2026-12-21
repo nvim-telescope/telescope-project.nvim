@@ -43,9 +43,12 @@ M.get_projects = function(order_by)
     elseif order_by == "desc" then
         return a.title:lower() < b.title:lower()
     else
-      if a.last_accessed_time and b.last_accessed_time then
-        return a.last_accessed_time > b.last_accessed_time
+      local a_time = a.last_accessed_time or 0
+      local b_time = b.last_accessed_time or 0
+      if a_time == b_time then
+        return a.title:lower() < b.title:lower()
       end
+      return a_time > b_time
     end
   end)
 

@@ -92,6 +92,39 @@ describe("utils", function()
       test_projects_path:rm()
     end)
 
+    it("sorts recent projects with missing timestamps", function()
+      local previous_projects_file = utils.telescope_projects_file
+      local test_projects_file = vim.fn.tempname()
+      utils.telescope_projects_file = test_projects_file
+
+      local projects = {
+        { title = "alpha", time = nil },
+        { title = "beta", time = 100 },
+        { title = "gamma", time = nil },
+        { title = "delta", time = 300 },
+        { title = "epsilon", time = nil },
+        { title = "zeta", time = 200 },
+      }
+
+      local file = io.open(test_projects_file, "w")
+      for _, item in ipairs(projects) do
+        local project = utils.get_project_from_path("/projects/" .. item.title)
+        project.last_accessed_time = item.time
+        utils.store_project(file, project)
+      end
+      io.close(file)
+
+      local titles = {}
+      for _, project in ipairs(utils.get_projects("recent")) do
+        table.insert(titles, project.title)
+      end
+
+      os.remove(test_projects_file)
+      utils.telescope_projects_file = previous_projects_file
+
+      assert.equal("delta,zeta,beta,alpha,epsilon,gamma", table.concat(titles, ","))
+    end)
+
     it("normalize base_dirs configuration", function()
 
       -- assert helper function
